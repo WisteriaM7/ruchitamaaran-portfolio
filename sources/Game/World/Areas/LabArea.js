@@ -9,6 +9,7 @@ import { remapClamp, safeMod, signedModDelta } from '../../utilities/maths.js'
 import { Inputs } from '../../Inputs/Inputs.js'
 import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'
 import { Area } from './Area.js'
+import { createLabPreviewTexture } from './labPreviewArt.js'
 
 export class LabArea extends Area
 {
@@ -465,27 +466,45 @@ export class LabArea extends Area
                 resource = {}
                 resource.loaded = false
 
-                const loader = this.game.resourcesLoader.getLoader('textureKtx')
+                const generatedTexture = createLabPreviewTexture(key, this.images.width, this.images.height)
 
-                loader.load(
-                    path,
-                    (loadedTexture) =>
-                    {
-                        resource.texture = loadedTexture
-                        resource.colorSpace = THREE.SRGBColorSpace
-                        resource.flipY = false
-                        resource.magFilter = THREE.LinearFilter
-                        resource.minFilter = THREE.LinearFilter
-                        resource.generateMipmaps = false
+                if(generatedTexture)
+                {
+                    resource.texture = generatedTexture
+                    resource.colorSpace = THREE.SRGBColorSpace
+                    resource.flipY = false
+                    resource.magFilter = THREE.LinearFilter
+                    resource.minFilter = THREE.LinearFilter
+                    resource.generateMipmaps = false
+                    resource.loaded = true
 
-                        resource.loaded = true
-                        
-                        this.images.loadEnded(key)
-                    }
-                )
+                    this.images.resources.set(key, resource)
+                    queueMicrotask(() => this.images.loadEnded(key))
+                }
+                else
+                {
+                    const loader = this.game.resourcesLoader.getLoader('textureKtx')
 
-                // Save
-                this.images.resources.set(key, resource)
+                    loader.load(
+                        path,
+                        (loadedTexture) =>
+                        {
+                            resource.texture = loadedTexture
+                            resource.colorSpace = THREE.SRGBColorSpace
+                            resource.flipY = false
+                            resource.magFilter = THREE.LinearFilter
+                            resource.minFilter = THREE.LinearFilter
+                            resource.generateMipmaps = false
+
+                            resource.loaded = true
+                            
+                            this.images.loadEnded(key)
+                        }
+                    )
+
+                    // Save
+                    this.images.resources.set(key, resource)
+                }
             }
 
 
@@ -838,47 +857,58 @@ export class LabArea extends Area
                         if(mini.startedLoading)
                             return
 
-                        const loader = this.game.resourcesLoader.getLoader('textureKtx')
+                        const applyMiniTexture = (loadedTexture) =>
+                        {
+                            const alpha = uniform(0)
+                            const textureColor = texture(loadedTexture).rgb
+                            gsap.to(alpha, { value: 1, duration: 1, overwrite: true })
 
-                        loader.load(
-                            `lab/images/${project.imageMini}`,
-                            (loadedTexture) =>
+                            loadedTexture.colorSpace = THREE.SRGBColorSpace
+                            loadedTexture.flipY = false
+                            loadedTexture.magFilter = THREE.LinearFilter
+                            loadedTexture.minFilter = THREE.LinearFilter
+                            loadedTexture.generateMipmaps = false
+
+                            const material = new MeshDefaultMaterial({
+                                colorNode: textureColor,
+                                hasWater: false,
+                                hasLightBounce: false,
+                                transparent: true
+                            })
+
+                            const baseOutput = material.outputNode
+                            
+                            material.outputNode = Fn(() =>
                             {
-                                const alpha = uniform(0)
-                                const textureColor = texture(loadedTexture).rgb
-                                gsap.to(alpha, { value: 1, duration: 1, overwrite: true })
+                                return vec4(
+                                    mix(
+                                        baseOutput.rgb,
+                                        textureColor,
+                                        this.shadeMix.images.mixUniform
+                                    ),
+                                    alpha
+                                )
+                            })()
 
-                                loadedTexture.colorSpace = THREE.SRGBColorSpace
-                                loadedTexture.flipY = false
-                                loadedTexture.magFilter = THREE.LinearFilter
-                                loadedTexture.minFilter = THREE.LinearFilter
-                                loadedTexture.generateMipmaps = false
+                            imageMesh.material = material
+                            imageMesh.visible = true
+                        }
 
-                                const material = new MeshDefaultMaterial({
-                                    colorNode: textureColor,
-                                    hasWater: false,
-                                    hasLightBounce: false,
-                                    transparent: true
-                                })
+                        const generatedTexture = createLabPreviewTexture(project.imageMini, this.scroller.minis.width, this.scroller.minis.height)
 
-                                const baseOutput = material.outputNode
-                                
-                                material.outputNode = Fn(() =>
-                                {
-                                    return vec4(
-                                        mix(
-                                            baseOutput.rgb,
-                                            textureColor,
-                                            this.shadeMix.images.mixUniform
-                                        ),
-                                        alpha
-                                    )
-                                })()
+                        if(generatedTexture)
+                        {
+                            applyMiniTexture(generatedTexture)
+                        }
+                        else
+                        {
+                            const loader = this.game.resourcesLoader.getLoader('textureKtx')
 
-                                imageMesh.material = material
-                                imageMesh.visible = true
-                            }
-                        )
+                            loader.load(
+                                `lab/images/${project.imageMini}`,
+                                applyMiniTexture
+                            )
+                        }
 
                         mini.startedLoading = true
                     }
