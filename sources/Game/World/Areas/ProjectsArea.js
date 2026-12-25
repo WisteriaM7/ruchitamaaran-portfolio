@@ -8,6 +8,7 @@ import { add, color, float, Fn, If, luminance, mix, mul, normalWorld, positionGe
 import { Inputs } from '../../Inputs/Inputs.js'
 import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'
 import { Area } from './Area.js'
+import { createProjectPreviewTexture } from './projectPreviewCards.js'
 
 export class ProjectsArea extends Area
 {
@@ -479,27 +480,45 @@ export class ProjectsArea extends Area
                 resource = {}
                 resource.loaded = false
 
-                const loader = this.game.resourcesLoader.getLoader('textureKtx')
+                const generatedTexture = createProjectPreviewTexture(key, this.images.width, this.images.height)
 
-                loader.load(
-                    path,
-                    (loadedTexture) =>
-                    {
-                        resource.texture = loadedTexture
-                        resource.colorSpace = THREE.SRGBColorSpace
-                        resource.flipY = false
-                        resource.magFilter = THREE.LinearFilter
-                        resource.minFilter = THREE.LinearFilter
-                        resource.generateMipmaps = false
+                if(generatedTexture)
+                {
+                    resource.texture = generatedTexture
+                    resource.colorSpace = THREE.SRGBColorSpace
+                    resource.flipY = false
+                    resource.magFilter = THREE.LinearFilter
+                    resource.minFilter = THREE.LinearFilter
+                    resource.generateMipmaps = false
+                    resource.loaded = true
 
-                        resource.loaded = true
-                        
-                        this.images.loadEnded(key)
-                    }
-                )
+                    this.images.resources.set(key, resource)
+                    queueMicrotask(() => this.images.loadEnded(key))
+                }
+                else
+                {
+                    const loader = this.game.resourcesLoader.getLoader('textureKtx')
 
-                // Save
-                this.images.resources.set(key, resource)
+                    loader.load(
+                        path,
+                        (loadedTexture) =>
+                        {
+                            resource.texture = loadedTexture
+                            resource.colorSpace = THREE.SRGBColorSpace
+                            resource.flipY = false
+                            resource.magFilter = THREE.LinearFilter
+                            resource.minFilter = THREE.LinearFilter
+                            resource.generateMipmaps = false
+
+                            resource.loaded = true
+                            
+                            this.images.loadEnded(key)
+                        }
+                    )
+
+                    // Save
+                    this.images.resources.set(key, resource)
+                }
             }
 
 
