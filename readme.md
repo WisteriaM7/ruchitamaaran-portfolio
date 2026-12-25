@@ -1,151 +1,105 @@
-# Folio 2025
+# Ruchita Maaran — Interactive 3D Portfolio
 
-![image info](./static/social/share-image.png)
+An interactive 3D driving portfolio built with **Three.js** and **Rapier3D**, customized for **Ruchita Maaran** (AI Engineer & Backend AI Developer). Drive around a stylized 3D world to explore her career timeline, GitHub projects, AI lab experiments, social links, and a playable racing circuit with a local leaderboard.
 
-## Setup
+---
 
-Create `.env` file based on `.env.example`
+## ✨ Features
 
-Download and install [Node.js](https://nodejs.org/en/download/) then run this followed commands:
+- **3D Landing Area** — Custom single-row, physics-enabled `RUCHITA MAARAN` 3D block letters you can knock over with the car.
+- **Career Timeline** — Dynamic glowing timeline labels showcasing real internships and milestones:
+  - **GenAI Intern** — Ascendion (May–Sep 2025)
+  - **ISRO AI Intern** — Agnirva (2025)
+  - **Automation & AI** — Krylox LLP (Oct–Dec 2025)
+  - **AI Engineer** — School of AI (25 AI Projects · 2026)
+  - **ML · Cloud · Cyber** — SmartBridge · Edunet · ServiceNow (2025–26)
+  - **Backend AI Intern** — FlyRank AI (2026)
+- **Projects Area (8 GitHub Repositories)** — Interactive showcase with custom, topic-themed **CanvasTexture preview cards** and multiple slides per project, linking directly to [github.com/WisteriaM7](https://github.com/WisteriaM7).
+- **Lab Area (13 AI & Dev Experiments)** — Scrollable 3D gallery featuring pure visual, zero-text procedural illustrations for both the main display and mini thumbnails.
+- **Playable Circuit & Local Leaderboard** — Race against the clock and save your best scores directly in the browser via `localStorage` (`ruchita_circuit_leaderboard`) with no backend server required.
+- **Dynamic World** — Day/night cycles, weather effects, foliage, water, tracks, sound effects, and WebGL rendering tuned for broad device compatibility.
 
-``` bash
+---
+
+## 🛠️ Tech Stack
+
+- **3D & Shaders:** [Three.js](https://threejs.org/) (`three/webgpu` + TSL nodes, WebGL mode)
+- **Physics:** [Rapier3D](https://rapier.rs/) (`@dimforge/rapier3d`)
+- **Build Tool:** [Vite](https://vite.dev/)
+- **Animation & Audio:** [GSAP](https://gsap.com/), [Howler.js](https://howlerjs.com/)
+- **Styling:** [Stylus](https://stylus-lang.com/)
+- **Persistence:** Browser `localStorage` (for local Circuit scores)
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) (v18+ recommended)
+
+### Run Locally
+
+```bash
 # Install dependencies
-npm install --force
+npm install
 
-# Serve at localhost:1234
+# Start the development server (default: http://localhost:5173/)
 npm run dev
 
-# Build for production in the dist/ directory
+# Build for production (outputs to dist/)
 npm run build
+
+# Preview the production build locally
+npm run preview
 ```
 
-## Game loop
+> **Windows PowerShell tip:** If script execution policy blocks `npm`, use `npm.cmd` instead (e.g., `npm.cmd run dev`).
 
-#### 0
+### Optional: Asset Compression
 
-- Time
-- Inputs
+```bash
+npm run compress
+```
 
-#### 1
+Runs `scripts/compress.js` on `static/` to compress `.glb`, texture, and UI assets using `gltf-transform`, KTX2/Basis, and `sharp`.
 
-- Player:pre-physics (Inputs)
+---
 
-#### 2
+## 📁 Key Files
 
-- PhysicalVehicle:pre-physics (Player:pre-physics)
+| Path | Purpose |
+| --- | --- |
+| `sources/index.html` | Page metadata, bio, and UI markup |
+| `sources/data/projects.js` | 8 featured GitHub projects and links |
+| `sources/data/lab.js` | 13 Lab repositories and links |
+| `sources/data/social.js` | GitHub, LinkedIn, email, and contact links |
+| `sources/Game/Rendering.js` | Renderer setup (`forceWebGL: true` for stability) |
+| `sources/Game/World/Areas/letterGeometries.js` | Procedural 3D block geometries for `RUCHITA MAARAN` |
+| `sources/Game/World/Areas/CareerArea.js` | Dynamic Career timeline label textures |
+| `sources/Game/World/Areas/projectPreviewCards.js` | Topic-themed preview card generator for Projects |
+| `sources/Game/World/Areas/labPreviewArt.js` | Pure visual illustration generator for Lab |
+| `sources/Game/World/Areas/CircuitArea.js` | Racing circuit and `localStorage` leaderboard |
 
-#### 3
+---
 
-- Physics
+## 🌐 Deployment
 
-#### 4
+This project builds as a **static site** (`dist/`) and works out of the box on platforms like **Vercel**, **Netlify**, or **GitHub Pages**.
 
-- PhysicsWireframe (Physics)
-- Objects (Physics)
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
 
-#### 5
+---
 
-- PhysicalVehicle:post-physics (Player:pre-physics)
+## 🔗 Connect
 
-#### 6
+- **GitHub:** [@WisteriaM7](https://github.com/WisteriaM7)
+- **LinkedIn:** [linkedin.com/in/ruchita-maaran](https://www.linkedin.com/in/ruchita-maaran)
+- **Email:** [ruchita.maaran@outlook.com](mailto:ruchita.maaran@outlook.com)
 
-- Player:post-physics (Physics, PhysicalVehicle:post-physics)
+---
 
-#### 7
+## 🙏 Credits
 
-- View (Inputs, Player:post-physics)
-
-#### 8
-
-- Intro
-- DayCycles
-- YearCycles
-- Weather (DayCycles, YearCycles)
-- Zones (Player:post-physics)
-- VisualVehicle (PhysicalVehicle:post-physics, Inputs, Player:post-physics, View)
-
-#### 9
-
-- Wind (Weather)
-- Lighting (DayCycles, View)
-- Tornado (DayCycles, PhysicalVehicle)
-- InteractivePoints (Player:post-physics)
-- Tracks (VisualVehicle)
-
-#### 10
-
-- Area++ (View, PhysicalVehicle:post-physics, Player:post-physics, Wind)
-- Foliage (VisualVehicle, View)
-- Fog (View)
-- Reveal (DayCycles)
-- Terrain (Tracks)
-- Trails (PhysicalVehicle)
-- Floor (View)
-- Grass (View, Wind)
-- Leaves (View, PhysicalVehicle)
-- Lightnings (View, Weather)
-- RainLines (View, Weather, Reveal)
-- Snow (View, Weather, Reveal, Tracks)
-- VisualTornado (Tornado)
-- WaterSurface (Weather, View)
-- Benches (Objects)
-- Bricks (Objects)
-- ExplosiveCrates (Objects)
-- Fences (Objects)
-- Lanterns (Objects)
-- Whispers (Player)
-
-#### 13
-
-- InstancedGroup (Objects, [SpecificObjects])
-
-#### 14
-
-- Audio (View, Objects)
-- Notifications
-- Title (PhysicalVehicle:post-physics)
-
-#### 998
-
-- Rendering
-
-#### 999
-
-- Monitoring
-
-## Blender
-
-### Export
-
-- Mute the palette texture node (loaded and set in Three.js `Material` directly)
-- Use corresponding export presets
-- Don't use compression (will be done later)
-
-### Compress
-
-Run `npm run compress`
-
-Will do the following
-
-#### GLB
-
-- Traverses the `static/` folder looking for glb files (ignoring already compressed files)
-- Compresses embeded texture with `etc1s --quality 255` (lossy, GPU friendly)
-- Generates new files to preserve originals
-
-#### Texture files
-
-- Traverses the `static/` folder looking for `png|jpg` files (ignoring non-model related folders)
-- Compresses with default preset to `--encode etc1s --qlevel 255` (lossy, GPU friendly) or specific preset according to path
-- Generates new files to preserve originals
-
-#### UI files
-
-- Traverses the `static/ui.` folder looking for `png|jpg` files
-- Compresses to WebP
-
-#### Resources
-
-- https://gltf-transform.dev/cli
-- https://github.com/KhronosGroup/KTX-Software?tab=readme-ov-file
-- https://github.khronos.org/KTX-Software/ktxtools/toktx.html
+Built on top of the open-source **Folio 2025** 3D portfolio template by **Bruno Simon**. Personalized and extended with Ruchita Maaran's profile, real GitHub repositories, Career timeline milestones, procedural project cards, visual Lab artwork, and local leaderboard persistence.
