@@ -76,6 +76,70 @@ export class CareerArea extends Area
             green: uniform(color('#a2ffab'))
         }
 
+        const careerLabels = {
+            careerHetic: { width: 316, height: 60, lines: [ 'B.C.A. DEGREE', 'SIMATS · 9.39 CGPA' ] },
+            careerUzik: { width: 168, height: 60, lines: [ 'GENAI INTERN', 'ASCENDION' ] },
+            careerImmersiveGarden: { width: 340, height: 60, lines: [ 'AUTOMATION & AI', 'KRYLOX LLP' ] },
+            careerIRLTeacher: { width: 268, height: 92, lines: [ 'AI ENGINEER', 'SCHOOL OF AI', '25+ AI PROJECTS' ] },
+            careerOnlineTeacher: { width: 332, height: 92, lines: [ 'BACKEND AI INTERN', 'FLYRANK AI', 'LLMS & AGENTS' ] },
+            careerFreelancer: { width: 240, height: 60, lines: [ 'M.SC. AI & ML', 'UNIV. OF LIMERICK' ] },
+        }
+
+        const createCareerLabelTexture = (key) =>
+        {
+            const cfg = careerLabels[key]
+            if(!cfg)
+                return null
+
+            const scale = 2
+            const canvas = document.createElement('canvas')
+            canvas.width = cfg.width * scale
+            canvas.height = cfg.height * scale
+            const ctx = canvas.getContext('2d')
+
+            // Black = transparent in shader
+            ctx.fillStyle = '#000000'
+            ctx.fillRect(0, 0, canvas.width, canvas.height)
+
+            const lineCount = cfg.lines.length
+            const lineHeight = canvas.height / lineCount
+            const fontSize = Math.round(lineHeight * 0.62)
+            ctx.textBaseline = 'middle'
+            ctx.textAlign = 'left'
+
+            cfg.lines.forEach((text, i) =>
+            {
+                ctx.font = `800 ${fontSize}px "Arial", sans-serif`
+                const maxTextW = canvas.width - 14 * scale
+                const measured = ctx.measureText(text).width
+                const drawFontSize = measured > maxTextW ? Math.floor(fontSize * (maxTextW / measured)) : fontSize
+                ctx.font = `${i === 0 ? 900 : 700} ${drawFontSize}px "Arial", sans-serif`
+
+                const textW = ctx.measureText(text).width
+                const padX = 5 * scale
+                const boxH = lineHeight - 3 * scale
+                const boxY = i * lineHeight + 1.5 * scale
+
+                // Green channel = dark backing pill (#251f2b) in shader
+                ctx.fillStyle = '#00ff00'
+                ctx.fillRect(0, boxY, Math.min(textW + padX * 2, canvas.width), boxH)
+
+                // Red channel (white) = glowing text in shader
+                ctx.fillStyle = '#ffffff'
+                ctx.fillText(text, padX, i * lineHeight + lineHeight * 0.54)
+            })
+
+            const canvasTexture = new THREE.CanvasTexture(canvas)
+            canvasTexture.flipY = false
+            canvasTexture.minFilter = THREE.LinearFilter
+            canvasTexture.magFilter = THREE.LinearFilter
+            canvasTexture.generateMipmaps = false
+            canvasTexture.wrapS = THREE.ClampToEdgeWrapping
+            canvasTexture.wrapT = THREE.ClampToEdgeWrapping
+            canvasTexture.needsUpdate = true
+            return canvasTexture
+        }
+
         for(const group of lineGroups)
         {
             const line = {}
@@ -83,7 +147,7 @@ export class CareerArea extends Area
             line.size = parseFloat(line.group.userData.size)
             line.hasEnd = line.group.userData.hasEnd
             line.color = line.group.userData.color
-            line.texture = this.game.resources[`${line.group.userData.texture}Texture`]
+            line.texture = createCareerLabelTexture(line.group.userData.texture) || this.game.resources[`${line.group.userData.texture}Texture`]
 
             line.stone = line.group.children.find(child => child.name.startsWith('stone'))
             line.stone.position.y = 0
