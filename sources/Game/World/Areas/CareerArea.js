@@ -77,12 +77,12 @@ export class CareerArea extends Area
         }
 
         const careerLabels = {
-            careerHetic: { width: 316, height: 60, lines: [ 'B.C.A. DEGREE', 'SIMATS · 9.39 CGPA' ] },
-            careerUzik: { width: 168, height: 60, lines: [ 'GENAI INTERN', 'ASCENDION' ] },
-            careerImmersiveGarden: { width: 340, height: 60, lines: [ 'AUTOMATION & AI', 'KRYLOX LLP' ] },
-            careerIRLTeacher: { width: 268, height: 92, lines: [ 'AI ENGINEER', 'SCHOOL OF AI', '25+ AI PROJECTS' ] },
-            careerOnlineTeacher: { width: 332, height: 92, lines: [ 'BACKEND AI INTERN', 'FLYRANK AI', 'LLMS & AGENTS' ] },
-            careerFreelancer: { width: 240, height: 60, lines: [ 'M.SC. AI & ML', 'UNIV. OF LIMERICK' ] },
+            careerHetic: { width: 316, height: 60, lines: [ 'GENAI INTERN', 'ASCENDION · MAY–SEP 2025' ] },
+            careerUzik: { width: 168, height: 60, lines: [ 'ISRO AI INTERN', 'AGNIRVA · 2025' ] },
+            careerImmersiveGarden: { width: 340, height: 60, lines: [ 'AUTOMATION & AI', 'KRYLOX LLP · OCT–DEC 2025' ] },
+            careerIRLTeacher: { width: 268, height: 92, lines: [ 'AI ENGINEER', 'SCHOOL OF AI', '25 AI PROJECTS · 2026' ] },
+            careerOnlineTeacher: { width: 332, height: 92, lines: [ 'ML · CLOUD · CYBER', 'SMARTBRIDGE · EDUNET', 'SERVICENOW · 2025–26' ] },
+            careerFreelancer: { width: 240, height: 60, lines: [ 'BACKEND AI INTERN', 'FLYRANK AI · 2026' ] },
         }
 
         const createCareerLabelTexture = (key) =>
